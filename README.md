@@ -1,160 +1,163 @@
-🐾 Multi-Class Animal Classification
-A deep learning–based image classification project that identifies multiple animal species from images using Convolutional Neural Networks (CNNs). The model learns visual patterns from images and predicts the correct animal class with high accuracy.
+# 🐾 Multi-Class Animal Classification
 
-📌 Project Description
-This project focuses on solving a multi-class image classification problem using deep learning techniques. Given an input image of an animal, the trained model predicts the correct animal category.
+A deep learning–based image classification project that identifies **90 animal species** from images using **Transfer Learning with MobileNetV2** in TensorFlow/Keras.
 
-The project demonstrates:
+---
 
-Image preprocessing
-Feature extraction using CNNs
-Model training and evaluation
-Performance analysis using standard ML metrics
+## 📌 Project Description
 
-🎯 Objectives
-Build a CNN-based model for animal image classification.
-Accurately classify images into multiple animal classes.
-Understand image-based feature learning.
-Gain hands-on experience with deep learning workflows.
+This project solves a 90-class animal image classification problem using Convolutional Neural Networks (CNNs) and transfer learning. Given an input image of an animal, the trained model (`MCAR.keras`) predicts the corresponding species label.
 
+The notebook demonstrates:
+- Automated dataset download via `kagglehub`
+- Image preprocessing, normalization, and train/validation splitting (`ImageDataGenerator`)
+- Transfer learning feature extraction with **MobileNetV2**
+- Training, loss/accuracy visualization, and model evaluation
+- Single-image inference with the saved Keras model
 
-✨ Key Features
-✔ Multi-class animal classification
-✔ CNN-based deep learning architecture
-✔ Image preprocessing and normalization
-✔ Model training and evaluation
-✔ Scalable design (easy to add more animal classes)
-🛠️ Tech Stack
-Category	Technology
-Language	Python
-Deep Learning	TensorFlow / Keras (or PyTorch)
-Environment	Jupyter Notebook / Python scripts
-Libraries	NumPy, Matplotlib, OpenCV, Scikit-learn
-Dataset	Animal image dataset (custom or public)
+---
 
+## 🎯 Objectives
 
-📂 Project Structure
-text
+- Build a transfer-learning CNN model for 90-class animal image classification.
+- Accurately classify images across 90 distinct animal categories.
+- Visualize training vs. validation accuracy and loss curves.
+- Save and reload the trained model (`MCAR.keras`) for single-image prediction.
 
+---
+
+## ✨ Key Features
+
+- ✔ **90-class** animal species classification
+- ✔ **MobileNetV2** pretrained on ImageNet as a frozen feature extractor
+- ✔ Custom classification head (`GlobalAveragePooling2D` → `Dense(1024, ReLU)` → `Dropout(0.5)` → `Dense(90, Softmax)`)
+- ✔ Automated dataset fetching via `kagglehub`
+- ✔ Model persistence (`MCAR.keras`) and single-image prediction helper (`predict_animal`)
+
+---
+
+## 🛠️ Tech Stack
+
+| Category | Technology |
+| --- | --- |
+| Language | Python |
+| Deep Learning | TensorFlow / Keras (`MobileNetV2`) |
+| Environment | Jupyter Notebook |
+| Libraries | NumPy, Matplotlib, Scikit-learn, `kagglehub` |
+| Dataset | [Animal Image Dataset (90 Different Animals)](https://www.kaggle.com/datasets/iamsouravbanerjee/animal-image-dataset-90-different-animals) |
+
+---
+
+## 📂 Project Structure
+
+```text
 multi_class_Animal_classifiaction/
+├── multi_class_Animal/
+│   ├── multi_animals.ipynb    # Full training, evaluation, and inference notebook
+│   └── Aicete ppt.pptx        # Project presentation
+└── README.md                  # Project documentation
+```
 
-│
-├── dataset/                 # Dataset directory
+---
 
-│   ├── train/               # Training images
-│   ├── test/                # Testing images
-│
+## 🚀 Getting Started
 
-├── notebooks/               # Jupyter notebooks
+### 1. Clone the Repository
 
-│
-├── model/                   # Saved model and weights
-│
-
-├── train.py                 # Training script
-
-├── test.py                  # Model evaluation script
-
-├── requirements.txt         # Required dependencies
-
-├── .gitignore
-
-└── README.md                # Project documentation
-
-
-🚀 Getting Started
-1. Clone the Repository
-bash
-git clone https://github.com/Shivakumar-09/multi_class_Animal_classifiaction.git
+```bash
+git clone https://github.com/BanothShivaKumar/multi_class_Animal_classifiaction.git
 cd multi_class_Animal_classifiaction
-2. Create and Activate Virtual Environment
-bash
+```
+
+### 2. Create and Activate a Virtual Environment
+
+```bash
 # Create environment
 python -m venv venv
+
 # Activate (Linux / macOS)
 source venv/bin/activate
-# Activate (Windows)
-venv\Scripts\activate
-3. Install Dependencies
-bash
-pip install -r requirements.txt
-If requirements.txt is missing, install manually:
 
+# Activate (Windows PowerShell)
+venv\Scripts\Activate.ps1
+```
 
-bash
-pip install numpy matplotlib tensorflow scikit-learn opencv-python
-📊 Dataset Preparation
-The dataset should be organized in the following directory structure, where each folder represents a class label:
+### 3. Install Dependencies
 
-text
+```bash
+pip install tensorflow numpy matplotlib scikit-learn kagglehub jupyter
+```
 
-dataset/train/
+---
 
-├── cat/
+## 📊 Dataset Preparation
 
-├── dog/
+The notebook downloads the **90-class Animal Image Dataset** (`iamsouravbanerjee/animal-image-dataset-90-different-animals`) automatically using `kagglehub`:
 
-├── elephant/
+```python
+import kagglehub
 
-└── lion/
+path = kagglehub.dataset_download("iamsouravbanerjee/animal-image-dataset-90-different-animals")
+```
 
+- **Total classes:** 90 (`antelope`, `badger`, `bat`, `bear`, ..., `zebra`)
+- **Image size:** `224 × 224`
+- **Batch size:** `64`
+- **Split (`validation_split=0.1`):**
+  - Training images: **4,860**
+  - Validation images: **540**
 
-🧠 Model Training
-Run the training script to preprocess images, train the CNN model, and save the weights:
+---
 
+## 🧠 Model Architecture & Training
 
-bash
-python train.py
-Tracks: Loss and accuracy.
-Saves: Trained model weights.
+Open `multi_class_Animal/multi_animals.ipynb` in Jupyter Notebook / VS Code and run the cells in order:
 
+- **Base Model:** `MobileNetV2(weights='imagenet', include_top=False, input_shape=(224, 224, 3))` (`trainable = False`)
+- **Custom Head:**
+  - `GlobalAveragePooling2D()`
+  - `Dense(1024, activation='relu')`
+  - `Dropout(0.5)`
+  - `Dense(90, activation='softmax')`
+- **Optimizer:** `Adam(learning_rate=0.0001)`
+- **Loss:** `categorical_crossentropy`
+- **Epochs:** `20`
+- **Saved Model:** `MCAR.keras`
 
-🧪 Model Evaluation
-Evaluate the trained model on test data to verify performance:
+---
 
-bash
-python test.py
-Calculates: Accuracy.
-Predicts: Classes for test images.
+## 🧪 Evaluation & Results
 
+Evaluated on the validation generator (`540` images across `90` classes):
 
+| Metric | Value |
+| --- | --- |
+| Validation Accuracy | **85.37%** (`0.8537`) |
+| Validation Loss | **0.6034** |
 
-📈 Performance Metrics
-We analyze the model using:
+### Single-Image Inference
 
-Accuracy
-Loss
-Precision
-Recall
-Note: Actual results may vary based on dataset size, image quality, and model architecture.
+The notebook includes a `predict_animal(img_path)` helper that loads `MCAR.keras`, normalizes an input image to `224 × 224`, displays the image, and prints the predicted animal class.
 
+---
 
+## 🔮 Future Enhancements
 
-🔮 Future Enhancements
+- Fine-tune upper layers of MobileNetV2 or benchmark EfficientNet / ResNet architectures.
+- Add stronger data augmentation (random flips, rotations, color jitter).
+- Compute per-class precision, recall, F1-score, and confusion matrix across all 90 classes.
+- Build a web interface (Streamlit, Flask, or FastAPI) for live image uploads and predictions.
 
- Use transfer learning (ResNet, VGG, EfficientNet).
- Increase number of animal classes.
- Improve accuracy with data augmentation.
- Build a web interface for live predictions.
- Deploy model using Flask or FastAPI.
+---
 
- 
-🎓 Learning Outcomes
+## 📄 License
 
-Hands-on experience with CNNs.
-Understanding image classification pipelines.
-Practical exposure to deep learning model evaluation.
-Improved problem-solving in computer vision.
+This project is licensed under the MIT License — free to use for educational and research purposes.
 
+---
 
+## 🙌 Acknowledgements
 
-📄 License
-
-This project is licensed under the MIT License. Free to use for educational and research purposes.
-
-
-🙌 Acknowledgements
-
-Open-source deep learning community.
-Public animal image datasets.
-TensorFlow / PyTorch documentation.
+- [Animal Image Dataset (90 Different Animals)](https://www.kaggle.com/datasets/iamsouravbanerjee/animal-image-dataset-90-different-animals) on Kaggle
+- TensorFlow & Keras documentation
+- Open-source deep learning community
